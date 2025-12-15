@@ -9,166 +9,430 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans"; }
-    .card { border-radius: 1rem; box-shadow: 0 8px 20px rgba(0,0,0,0.06); background: #fff; }
-    .row { display:flex; align-items:center; justify-content:space-between; padding: 0.25rem 0; }
-    .row .label { color:#475569; }
-    .row .value { font-variant-numeric: tabular-nums; font-weight:600; }
-    .badge { background:#F2A900; color:#0B2B4C; padding:2px 8px; border-radius:9999px; font-size:12px; font-weight:600; }
-    .accent-bar { height: 4px; background: #F2A900; border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
-    .btn-primary { background:#0055A4; color:white; padding:0.5rem 1rem; border-radius:0.75rem; font-weight:600; }
-    .btn-primary:hover{ filter:brightness(0.95); }
-    .btn-gold { background:#F2A900; color:#0B2B4C; padding:0.5rem 1rem; border-radius:0.75rem; font-weight:600; }
-    .btn-gold:hover{ filter:brightness(0.95); }
-    .input { width:100%; background:#f8fafc; border:1px solid #e2e8f0; padding:0.5rem 0.75rem; border-radius:0.5rem; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: Poppins, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans"; background: #21245c; min-height: 100vh; margin: 0; padding: 0; }
+    .card { border-radius: 1rem; box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1); background: #fff; border: none; }
+    .row { display:flex; align-items:center; justify-content:space-between; padding: 0.5rem 0; }
+    .row .label { color:#64748b; font-size: 0.9rem; }
+    .row .value { font-variant-numeric: tabular-nums; font-weight:700; color:#21245c; font-size: 1.25rem; }
+    .badge { background: linear-gradient(135deg, #00ADED 0%, #0090d9 100%); color:#fff; padding:4px 12px; border-radius:9999px; font-size:10px; font-weight:600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .accent-bar { height: 4px; background: linear-gradient(90deg, #00ADED 0%, #0090d9 100%); border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
+    .btn-primary { background: linear-gradient(135deg, #00ADED 0%, #0090d9 100%); color:white; padding:0.75rem 1.5rem; border-radius:9999px; font-weight:600; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,173,237,0.2); font-size: 1rem; min-height: 48px; }
+    .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,173,237,0.3); }
+    .btn-primary:active{ transform: translateY(0); }
+    .btn-gold { background: linear-gradient(135deg, #00ADED 0%, #0090d9 100%); color:#fff; padding:0.75rem 1.5rem; border-radius:9999px; font-weight:600; border: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,173,237,0.2); font-size: 1rem; min-height: 48px; }
+    .btn-gold:hover{ transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,173,237,0.3); }
+    .btn-gold:active{ transform: translateY(0); }
+    .input { width:100%; background:#f8fafc; border:1px solid #cbd5e1; padding:0.75rem 1rem; border-radius:0.5rem; transition: all 0.2s ease; font-family: Poppins; font-size: 1rem; min-height: 48px; }
+    .input:focus { outline: none; border-color: #00ADED; box-shadow: 0 0 0 3px rgba(0,173,237,0.1); }
+    h2, h3 { color: #21245c; margin: 0; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1.125rem; }
+    label { color: #475569; font-weight: 500; font-size: 0.875rem; display: block; margin-bottom: 0.5rem; }
+    .section-header { color: #00ADED; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; text-align: center; }
+
+    /* Card Header Styling */
+    .card-header {
+      background: linear-gradient(135deg, #1a1d4a 0%, #21245c 100%);
+      margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+      padding: 1.5rem;
+      border-radius: 1rem 1rem 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .card-header h2 { color: #fff; font-size: 1.25rem; font-weight: 600; margin: 0; }
+    .card-header p { color: rgba(255,255,255,0.8); font-size: 0.875rem; margin: 0.25rem 0 0 0; }
+
+    /* Combined Inputs Grid */
+    .inputs-combined-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+    }
+    .input-section {
+      min-width: 0;
+      padding: 0;
+    }
+
+    /* Legacy grid styles */
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+
+    /* Internal Results Grid within one card */
+    .results-grid-internal {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 2.5rem !important;
+    }
+    .results-column {
+      min-width: 0;
+      padding: 0;
+    }
+
+    /* Dashboard Layout - Results + Chart Combined */
+    .dashboard-container { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    .desktop-results-card { display: block; }
+
+    /* Hide mobile version on desktop */
+    .mobile-results-combined { display: none; }
+    .desktop-results-split { display: block; }
+
+    /* Collapsible sections */
+    .collapsible-header { cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between; }
+    .collapse-icon { transition: transform 0.3s ease; font-size: 0.75rem; display: inline-block; }
+    .collapse-icon.open { transform: rotate(180deg); }
+
+    /* Desktop: hide collapse icon */
+    @media (min-width: 769px) {
+      .collapse-icon { display: none; }
+      .collapsible-header { cursor: default; }
+    }
+
+    /* Mobile hide QR */
+    .qr-section { display: flex; justify-content: center; margin-top: 1.5rem; }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      body { padding: 0; }
+      main { padding: 1rem !important; }
+      .qr-section { display: none !important; } /* Hide QR on mobile */
+      /* Keep 3-column layout on mobile with smaller text */
+      .inputs-combined-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 0.75rem !important;
+      }
+      .input-section h3 {
+        font-size: 0.8rem !important;
+      }
+      .input-section label {
+        font-size: 0.6rem !important;
+        margin-bottom: 0.25rem !important;
+      }
+      .input-section .badge {
+        font-size: 0.5rem !important;
+        padding: 2px 6px !important;
+      }
+      .input-section .space-y-4 > * + * {
+        margin-top: 0.5rem !important;
+      }
+
+      /* Stack title and badge vertically on mobile */
+      .input-section > div:first-child {
+        flex-direction: column-reverse !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 0.25rem !important;
+        margin-bottom: 0 !important;
+      }
+
+      /* Keep desktop card, hide mobile card */
+      .desktop-results-card { display: block !important; }
+      .mobile-results-combined { display: none !important; }
+
+      /* Keep 3-column results grid on mobile */
+      .results-grid-internal {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 0.75rem !important;
+      }
+      .results-column h3 {
+        font-size: 0.75rem !important;
+        padding-bottom: 0.5rem !important;
+        margin-bottom: 0.5rem !important;
+      }
+
+      /* Chart section spacing */
+      .chart-section { margin-bottom: 1.5rem; }
+      .chart-section .mb-6 { margin-bottom: 1rem !important; }
+
+      h1 { font-size: 1.25rem !important; line-height: 1.2 !important; }
+      .row { padding: 0.15rem 0; }
+      .row .label { font-size: 0.65rem; }
+      .row .value { font-size: 0.8rem; font-weight: 700; }
+
+      /* Stack labels and values vertically in results columns */
+      .results-column .row {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 0.15rem;
+        padding: 0.3rem 0;
+      }
+      h2 { font-size: 0.85rem; }
+
+      /* Card headers on mobile */
+      .card-header {
+        margin: -0.75rem -0.75rem 0.75rem -0.75rem !important;
+        padding: 0.875rem !important;
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.75rem !important;
+      }
+      .card-header h2 { font-size: 0.9rem !important; }
+      .card-header p { font-size: 0.65rem !important; }
+      .card-header button { width: 100%; }
+      h3 { font-size: 0.75rem; margin-bottom: 0.5rem !important; }
+      .card { padding: 0.75rem !important; }
+      .small-input-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0.375rem !important; }
+      .small-input-grid label { font-size: 0.6rem !important; }
+      .section-header { font-size: 0.65rem; margin-bottom: 0.5rem; margin-top: 0.5rem; }
+      .space-y-8 > * + * { margin-top: 0.75rem !important; }
+      .space-y-3 > * + * { margin-top: 0.375rem !important; }
+      .space-y-4 > * + * { margin-top: 0.5rem !important; }
+      img[alt="Sandler Logo"] { height: 2rem !important; margin-bottom: 0.375rem !important; }
+      label { font-size: 0.65rem; margin-bottom: 0.25rem !important; }
+      .input { padding: 0.5rem 0.625rem !important; font-size: 0.75rem !important; min-height: 36px !important; }
+      .btn-primary, .btn-gold { padding: 0.5rem 0.875rem !important; font-size: 0.75rem !important; min-height: 36px !important; }
+      #resetBtn { white-space: nowrap; }
+
+      /* Contact card mobile sizing */
+      .mx-auto.max-w-3xl.card.overflow-hidden {
+        padding: 0 !important;
+      }
+      .mx-auto.max-w-3xl.card.overflow-hidden > div[class*="p-5"] {
+        padding: 1rem !important;
+      }
+      .mx-auto.max-w-3xl.card.overflow-hidden p:first-of-type {
+        font-size: 0.9rem !important;
+        line-height: 1.4 !important;
+      }
+      .mx-auto.max-w-3xl.card.overflow-hidden p:nth-of-type(2) {
+        font-size: 0.75rem !important;
+        line-height: 1.5 !important;
+      }
+      .mx-auto.max-w-3xl.card.overflow-hidden p:nth-of-type(2) a,
+      .mx-auto.max-w-3xl.card.overflow-hidden p:nth-of-type(2) span {
+        font-size: 0.75rem !important;
+      }
+      .mx-auto.max-w-3xl.card.overflow-hidden .btn-gold {
+        padding: 0.625rem 1.25rem !important;
+        font-size: 0.875rem !important;
+        min-height: 42px !important;
+      }
+      .mx-auto.max-w-3xl.card.overflow-hidden p:last-of-type {
+        font-size: 0.7rem !important;
+      }
+
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .inputs-combined-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+      .inputs-combined-grid .input-section:last-child { grid-column: 1 / -1; max-width: 50%; margin: 0 auto; }
+
+      .results-grid-internal { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+      .results-grid-internal .results-column:last-child { grid-column: 1 / -1; max-width: 50%; margin: 0 auto; }
+    }
   </style>
 </head>
-<body class="bg-slate-50">
+<body>
   <main class="max-w-6xl mx-auto p-6 md:p-10 space-y-8">
-    <!-- Title + Logos + QR -->
-    <section class="text-center space-y-2">
-      <h1 class="text-4xl font-extrabold text-slate-800">2026 Sandler Sales Goal Planner</h1>
-      <p class="text-slate-600">Plan your income and daily sales activity using the Sandler method.</p>
-      <div class="flex flex-col md:flex-row items-center justify-center gap-6 mt-4">
-        <div class="flex flex-col items-center card p-4">
-          <div id="qr" class="border border-slate-200 rounded-xl p-2"></div>
-          <p class="text-xs text-slate-500 mt-2">Scan to open this tool on your phone</p>
-          <div class="w-full mt-2">
-            <label class="text-xs text-slate-500">QR target URL (optional)</label>
-            <input id="qrUrl" class="input mt-1" placeholder="Defaults to this page URL" />
-            <button id="qrBtn" class="btn-primary w-full mt-2">Update QR</button>
-          </div>
-        </div>
-        <div class="flex items-center gap-4">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/256px-ChatGPT_logo.svg.png" alt="ChatGPT Logo" class="h-14 w-14" />
-          <img src="https://www.sandler.com/hubfs/Sandler%20Logos/Sandler-Logo.png" alt="Sandler Logo" class="h-14 object-contain" />
+    <!-- Logo + Title -->
+    <section class="text-center space-y-3">
+      <div class="flex justify-center mb-2 mt-4">
+        <img src="https://sandler.com/wp-content/uploads/2023/03/SANDLER-LOGO-R-1C.png" alt="Sandler Logo" class="h-16 object-contain" />
+      </div>
+      <h1 class="text-4xl font-extrabold" style="background: linear-gradient(135deg, #00ADED 0%, #0090d9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">2026 Sandler Sales Goal Planner</h1>
+      <p class="text-white/80" style="font-weight: 500; font-size: 1.125rem;">Plan your income and daily sales activity using the Sandler method.</p>
+
+      <!-- QR Code (Hidden on Mobile) -->
+      <div class="qr-section">
+        <div class="flex flex-col items-center">
+          <div class="p-3 bg-white rounded-md" id="qr"></div>
+          <p class="text-sm mt-3" style="color: #00ADED; font-weight: 500;">Scan to open this tool on your phone</p>
         </div>
       </div>
       <!-- Contact footer styled -->
       <div class="mx-auto max-w-3xl card overflow-hidden mt-6 text-sm">
         <div class="accent-bar"></div>
-        <div class="bg-gradient-to-r from-[#0B2B4C] to-[#0055A4] p-4 text-white">
-          <p><strong>Timothy Barry</strong> — Sandler Training | President &amp; Founder</p>
-          <p>
-            <a href="mailto:tbarry@sandler.com" class="underline decoration-[#F2A900] decoration-2 underline-offset-4">tbarry@sandler.com</a>
+        <div style="background: linear-gradient(135deg, #21245c 0%, #2d3275 100%);" class="p-5 text-white">
+          <p style="font-weight: 600; font-size: 1.05rem;"><strong>Timothy Barry</strong> — Sandler Training | President &amp; Founder</p>
+          <p class="mt-1">
+            <a href="mailto:tim.barry@sandler.com" class="underline decoration-[#00ADED] decoration-2 underline-offset-4" style="transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">tim.barry@sandler.com</a>
             <span class="mx-1">|</span>
             <span>(630) 750-0852</span>
             <span class="mx-1">|</span>
-            <a href="https://www.sandler.com" target="_blank" rel="noopener" class="underline decoration-[#F2A900] decoration-2 underline-offset-4">www.sandler.com</a>
+            <a href="https://www.sandler.com" target="_blank" rel="noopener" class="underline decoration-[#00ADED] decoration-2 underline-offset-4" style="transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">www.sandler.com</a>
           </p>
-          <div class="mt-2">
+          <div class="mt-3">
             <a href="https://www.calendly.com/tim-barry" target="_blank" rel="noopener">
               <button class="btn-gold">Book a Call</button>
             </a>
           </div>
-          <p class="mt-2 text-white/90">© 2026 Sandler Training. All rights reserved.</p>
+          <p class="mt-3 text-white/80" style="font-size: 0.875rem;">© 2026 Sandler Training. All rights reserved.</p>
         </div>
       </div>
     </section>
 
-    <!-- Controls -->
-    <section class="grid md:grid-cols-3 gap-4">
-      <!-- Revenue Target -->
-      <div class="card p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold">Revenue Target</h2>
-          <span class="badge">Goal</span>
-        </div>
-        <label class="text-sm">Target Gross Sales Volume</label>
-        <input id="targetRevenue" class="input" type="number" value="1000000" />
-
-        <label class="text-sm">Average Sale Price</label>
-        <input id="avgSalePrice" class="input" type="number" value="25000" />
-
-        <label class="text-sm">Average Closing %</label>
-        <input id="closingRatePct" class="input" type="number" value="25" />
-      </div>
-
-      <!-- Activity Inputs -->
-      <div class="card p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold">Activity Inputs</h2>
-          <span class="badge">Prospecting</span>
-        </div>
-        <label class="text-sm">Touches per Opportunity</label>
-        <input id="touchesPerOpp" class="input" type="number" value="10" />
-
-        <label class="text-sm">Opportunities per Win</label>
-        <input id="oppsPerWin" class="input" type="number" value="4" />
-
-        <div class="grid grid-cols-3 gap-2 pt-2">
+    <!-- Inputs Section - Combined Card -->
+    <section id="inputs-section">
+      <h2 class="section-header">Your Goals & Activity</h2>
+      <div class="card p-6">
+        <!-- Header with Reset Button -->
+        <div class="card-header">
           <div>
-            <label class="text-xs">Horizon (months)</label>
-            <input id="horizonMonths" class="input" type="number" value="12" />
+            <h2>Sales Planning Inputs</h2>
+            <p>Configure your revenue goals, activity metrics, and compensation structure</p>
           </div>
-          <div>
-            <label class="text-xs">Weeks / month</label>
-            <input id="weeksPerMonth" class="input" type="number" step="0.01" value="4.33" />
+          <button id="resetBtn" class="btn-primary">Reset Calculator</button>
+        </div>
+
+        <!-- Inputs Grid -->
+        <div class="inputs-combined-grid">
+          <!-- Revenue Target Section -->
+          <div class="input-section">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold" style="color: #21245c;">Revenue Target</h3>
+              <span class="badge">Goal</span>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label>Target Gross Sales Volume</label>
+                <input id="targetRevenue" class="input" type="number" value="1000000" />
+              </div>
+              <div>
+                <label>Average Sale Price</label>
+                <input id="avgSalePrice" class="input" type="number" value="25000" />
+              </div>
+              <div>
+                <label>Average Closing %</label>
+                <input id="closingRatePct" class="input" type="number" value="25" />
+              </div>
+            </div>
           </div>
+
+          <!-- Activity Inputs Section -->
+          <div class="input-section">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold" style="color: #21245c;">Activity Inputs</h3>
+              <span class="badge">Prospecting</span>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label>Touches per Opportunity</label>
+                <input id="touchesPerOpp" class="input" type="number" value="10" />
+              </div>
+              <div>
+                <label>Opportunities per Win</label>
+                <input id="oppsPerWin" class="input" type="number" value="4" />
+              </div>
+              <div class="grid grid-cols-2 gap-3 small-input-grid mt-4">
+                <div>
+                  <label style="font-size: 0.75rem;">Horizon (months)</label>
+                  <input id="horizonMonths" class="input" type="number" value="12" />
+                </div>
+                <div>
+                  <label style="font-size: 0.75rem;">Workdays / week</label>
+                  <input id="workdaysPerWeek" class="input" type="number" value="5" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Income Section -->
+          <div class="input-section">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold" style="color: #21245c;">Income</h3>
+              <span class="badge">Comp</span>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label>Base Salary</label>
+                <input id="baseSalary" class="input" type="number" value="0" />
+              </div>
+              <div>
+                <label>Commission %</label>
+                <input id="commissionPct" class="input" type="number" value="10" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard: Results + Chart Combined -->
+    <section>
+      <h2 class="section-header">Your Results Dashboard</h2>
+
+      <!-- ONE Card with Chart + Results -->
+      <div class="card p-6 desktop-results-card">
+        <!-- Header with Toggle Chart Button -->
+        <div class="card-header">
           <div>
-            <label class="text-xs">Workdays / week</label>
-            <input id="workdaysPerWeek" class="input" type="number" value="5" />
+            <h2>Activity Sensitivity Chart</h2>
+            <p>See how changes in activity metrics impact your results</p>
+          </div>
+          <button id="toggleChart" class="btn-primary">Hide Chart</button>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="chart-section">
+          <div id="chartWrap" class="mb-8">
+            <canvas id="chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Results Grid (3 columns on desktop) -->
+        <div class="results-grid-internal desktop-results-split">
+          <div class="results-column">
+            <h3 class="font-semibold mb-4" style="color: #21245c; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem;">Pipeline Math</h3>
+            <div class="space-y-1">
+              <div class="row"><span class="label">Sales Needed</span><span class="value" id="salesNeeded">0</span></div>
+              <div class="row"><span class="label">Opportunities Needed</span><span class="value" id="opportunitiesNeeded">0</span></div>
+              <div class="row"><span class="label">Avg Sale Price</span><span class="value" id="avgPriceLabel">$0</span></div>
+              <div class="row"><span class="label">Revenue Goal</span><span class="value" id="goalLabel">$0</span></div>
+            </div>
+          </div>
+
+          <div class="results-column">
+            <h3 class="font-semibold mb-4" style="color: #21245c; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem;">Touch Targets</h3>
+            <div class="space-y-1">
+              <div class="row"><span class="label">Total Touches</span><span class="value" id="touchesTotal">0</span></div>
+              <div class="row"><span class="label">Touches / Month</span><span class="value" id="touchesPerMonth">0</span></div>
+              <div class="row"><span class="label">Touches / Week</span><span class="value" id="touchesPerWeek">0</span></div>
+              <div class="row"><span class="label">Touches / Day</span><span class="value" id="touchesPerDay">0</span></div>
+            </div>
+          </div>
+
+          <div class="results-column">
+            <h3 class="font-semibold mb-4" style="color: #21245c; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem;">Est. Gross Income</h3>
+            <div class="space-y-1">
+              <div class="row"><span class="label">Base Salary</span><span class="value" id="baseSalaryLbl">$0</span></div>
+              <div class="row"><span class="label">Commission Est.</span><span class="value" id="commissionLbl">$0</span></div>
+              <div class="border-t border-slate-200 my-3"></div>
+              <div class="row"><span class="label font-semibold">Total Gross Income</span><span class="value font-extrabold" style="font-size: 1.5rem; color: #00ADED;" id="grossIncomeLbl">$0</span></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Income -->
-      <div class="card p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold">Income</h2>
-          <span class="badge">Comp</span>
+      <!-- Mobile Results (separate card) -->
+      <div class="mobile-results-combined card p-6">
+        <h3 class="font-semibold mb-3">Your Sales Plan</h3>
+        <div class="space-y-2">
+          <!-- Income Highlight -->
+          <div style="background: linear-gradient(135deg, rgba(0,173,237,0.08), rgba(0,173,237,0.02)); padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 0.75rem;">
+            <div class="row"><span class="label font-semibold">Total Gross Income</span><span class="value font-extrabold" style="font-size: 1.25rem; color: #00ADED;" id="grossIncomeLblMobile">$0</span></div>
+          </div>
+
+          <!-- Pipeline -->
+          <div class="row"><span class="label">Sales Needed</span><span class="value" id="salesNeededMobile">0</span></div>
+          <div class="row"><span class="label">Opportunities</span><span class="value" id="opportunitiesNeededMobile">0</span></div>
+          <div style="border-top: 1px solid #e2e8f0; margin: 0.5rem 0;"></div>
+
+          <!-- Touch Targets -->
+          <div class="row"><span class="label">Touches / Day</span><span class="value" id="touchesPerDayMobile">0</span></div>
+          <div class="row"><span class="label">Touches / Week</span><span class="value" id="touchesPerWeekMobile">0</span></div>
+          <div class="row"><span class="label">Touches / Month</span><span class="value" id="touchesPerMonthMobile">0</span></div>
         </div>
-        <label class="text-sm">Base Salary</label>
-        <input id="baseSalary" class="input" type="number" value="0" />
 
-        <label class="text-sm">Commission %</label>
-        <input id="commissionPct" class="input" type="number" value="10" />
-
-        <button id="resetBtn" class="btn-primary w-full mt-2">Reset</button>
       </div>
     </section>
 
-    <!-- Results -->
-    <section class="grid md:grid-cols-3 gap-4">
-      <div class="card p-5 space-y-2">
-        <h3 class="font-semibold">Pipeline Math</h3>
-        <div class="row"><span class="label">Sales Needed</span><span class="value" id="salesNeeded">0</span></div>
-        <div class="row"><span class="label">Opportunities Needed</span><span class="value" id="opportunitiesNeeded">0</span></div>
-        <div class="row"><span class="label">Avg Sale Price</span><span class="value" id="avgPriceLabel">$0</span></div>
-        <div class="row"><span class="label">Revenue Goal</span><span class="value" id="goalLabel">$0</span></div>
-      </div>
-
-      <div class="card p-5 space-y-2">
-        <h3 class="font-semibold">Touch Targets</h3>
-        <div class="row"><span class="label">Total Touches</span><span class="value" id="touchesTotal">0</span></div>
-        <div class="row"><span class="label">Touches / Month</span><span class="value" id="touchesPerMonth">0</span></div>
-        <div class="row"><span class="label">Touches / Week</span><span class="value" id="touchesPerWeek">0</span></div>
-        <div class="row"><span class="label">Touches / Day</span><span class="value" id="touchesPerDay">0</span></div>
-      </div>
-
-      <div class="card p-5 space-y-2">
-        <h3 class="font-semibold">Estimated Gross Income</h3>
-        <div class="row"><span class="label">Base Salary</span><span class="value" id="baseSalaryLbl">$0</span></div>
-        <div class="row"><span class="label">Commission Est.</span><span class="value" id="commissionLbl">$0</span></div>
-        <div class="border-t my-1"></div>
-        <div class="row"><span class="label font-semibold">Total Gross Income</span><span class="value font-extrabold" id="grossIncomeLbl">$0</span></div>
-      </div>
-    </section>
-
-    <!-- Sensitivity Chart -->
-    <section class="card p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-semibold">Activity Sensitivity Chart</h3>
-        <button id="toggleChart" class="btn-primary">Hide chart</button>
-      </div>
-      <div id="chartWrap">
-        <canvas id="chart" height="300"></canvas>
-      </div>
-    </section>
-
-    <p class="text-xs text-slate-500">Calculator assumptions: rounding favors conservative planning. Touches include multi-channel prospecting (calls, emails, LinkedIn, SMS, referrals, events).</p>
+    <p class="text-center text-sm text-white/60 pb-6">Calculator assumptions: rounding favors conservative planning. Touches include multi-channel prospecting (calls, emails, LinkedIn, SMS, referrals, events).</p>
   </main>
 
   <script>
@@ -181,7 +445,7 @@
     const money = (v)=> new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v||0);
     const d = (id)=> document.getElementById(id);
 
-    const inputs = ['targetRevenue','avgSalePrice','closingRatePct','touchesPerOpp','oppsPerWin','horizonMonths','weeksPerMonth','workdaysPerWeek','baseSalary','commissionPct'];
+    const inputs = ['targetRevenue','avgSalePrice','closingRatePct','touchesPerOpp','oppsPerWin','horizonMonths','workdaysPerWeek','baseSalary','commissionPct'];
 
     function wireInputs(){
       inputs.forEach(id => {
@@ -196,7 +460,6 @@
         d('touchesPerOpp').value = 10;
         d('oppsPerWin').value = 4;
         d('horizonMonths').value = 12;
-        d('weeksPerMonth').value = 4.33;
         d('workdaysPerWeek').value = 5;
         d('baseSalary').value = 0;
         d('commissionPct').value = 10;
@@ -213,8 +476,24 @@
         btn.addEventListener('click', ()=>{
           chartVisible = !chartVisible;
           wrap.style.display = chartVisible ? 'block' : 'none';
-          btn.textContent = chartVisible ? 'Hide chart' : 'Show chart';
+          btn.textContent = chartVisible ? 'Hide Chart' : 'Show Chart';
         });
+      }
+    }
+
+    // Toggle inputs section (mobile only)
+    function toggleInputs(){
+      if(window.innerWidth > 768) return; // Only work on mobile
+      const container = d('inputs-container');
+      const icon = d('inputs-icon');
+      if(container && icon){
+        if(container.style.display === 'none'){
+          container.style.display = 'grid';
+          icon.classList.add('open');
+        } else {
+          container.style.display = 'none';
+          icon.classList.remove('open');
+        }
       }
     }
 
@@ -222,25 +501,15 @@
     let qr;
     function buildQR(){
       const container = document.getElementById('qr');
+      if(!container) return;
       container.innerHTML = '';
       qr = new QRCode(container, {
         text: window.location.href,
-        width: 128, height: 128,
+        width: 256, height: 256,
         colorDark : "#000000",
         colorLight : "#ffffff",
         correctLevel : QRCode.CorrectLevel.M
       });
-      const input = d('qrUrl');
-      if(input) input.value = window.location.href;
-      const btn = d('qrBtn');
-      if(btn){
-        btn.addEventListener('click', ()=>{
-          const v = (d('qrUrl').value || '').trim();
-          const target = v.length ? v : window.location.href;
-          container.innerHTML = '';
-          qr = new QRCode(container, { text: target, width:128, height:128, colorDark:'#000', colorLight:'#fff', correctLevel: QRCode.CorrectLevel.M });
-        });
-      }
     }
 
     // Chart.js
@@ -254,16 +523,51 @@
         data: {
           labels: data.map(x=>x.label),
           datasets: [
-            { label: 'Touches per Opp', data: data.map(x=>x.tpo), tension: 0.3 },
-            { label: 'Opps per Win', data: data.map(x=>x.opw), tension: 0.3 },
-            { label: 'Total Touches', data: data.map(x=>x.total), tension: 0.3 }
+            { label: 'Touches per Opp', data: data.map(x=>x.tpo), tension: 0.3, borderColor: '#00ADED', backgroundColor: 'rgba(0,173,237,0.1)', borderWidth: 2 },
+            { label: 'Opps per Win', data: data.map(x=>x.opw), tension: 0.3, borderColor: '#21245c', backgroundColor: 'rgba(33,36,92,0.1)', borderWidth: 2 },
+            { label: 'Total Touches', data: data.map(x=>x.total), tension: 0.3, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 2 }
           ]
         },
         options: {
           responsive: true,
-          plugins: { legend: { position: 'top' }, tooltip: { mode: 'index', intersect: false } },
+          maintainAspectRatio: true,
+          aspectRatio: window.innerWidth < 768 ? 1.5 : 2.5,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                font: { family: 'Poppins', weight: 600, size: window.innerWidth < 768 ? 11 : 12 },
+                color: '#21245c',
+                padding: window.innerWidth < 768 ? 8 : 12
+              }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              backgroundColor: '#21245c',
+              titleFont: { family: 'Poppins', weight: 600 },
+              bodyFont: { family: 'Poppins' },
+              padding: 12
+            }
+          },
           interaction: { mode: 'nearest', intersect: false },
-          scales: { y: { ticks: { callback: (v)=> new Intl.NumberFormat().format(v) } } }
+          scales: {
+            y: {
+              ticks: {
+                callback: (v)=> new Intl.NumberFormat().format(v),
+                color: '#64748b',
+                font: { family: 'Poppins', size: window.innerWidth < 768 ? 10 : 11 }
+              },
+              grid: { color: 'rgba(33,36,92,0.06)' }
+            },
+            x: {
+              ticks: {
+                color: '#64748b',
+                font: { family: 'Poppins', size: window.innerWidth < 768 ? 10 : 11 }
+              },
+              grid: { color: 'rgba(33,36,92,0.06)' }
+            }
+          }
         }
       });
     }
@@ -280,7 +584,7 @@
       const totalTouches = opportunitiesNeeded * tpo;
 
       const months = Math.max(1, num(d('horizonMonths').value));
-      const weeksPerMo = Math.max(0.1, num(d('weeksPerMonth').value));
+      const weeksPerMo = 4.33; // Average weeks per month (52 weeks / 12 months)
       const wdPerWeek = Math.max(1, num(d('workdaysPerWeek').value));
 
       const touchesPerMonth = totalTouches / months;
@@ -290,7 +594,7 @@
       const commission = (num(d('commissionPct').value)/100) * goal;
       const grossIncome = commission + num(d('baseSalary').value);
 
-      // Update UI
+      // Update UI - Desktop
       d('salesNeeded').textContent = new Intl.NumberFormat().format(Math.ceil(salesNeeded));
       d('opportunitiesNeeded').textContent = new Intl.NumberFormat().format(Math.ceil(opportunitiesNeeded));
       d('touchesTotal').textContent = new Intl.NumberFormat().format(Math.ceil(totalTouches));
@@ -303,6 +607,14 @@
       d('baseSalaryLbl').textContent = money(num(d('baseSalary').value));
       d('commissionLbl').textContent = money(commission);
       d('grossIncomeLbl').textContent = money(grossIncome);
+
+      // Update UI - Mobile
+      d('salesNeededMobile').textContent = new Intl.NumberFormat().format(Math.ceil(salesNeeded));
+      d('opportunitiesNeededMobile').textContent = new Intl.NumberFormat().format(Math.ceil(opportunitiesNeeded));
+      d('touchesPerDayMobile').textContent = new Intl.NumberFormat().format(Math.ceil(touchesPerDay));
+      d('touchesPerWeekMobile').textContent = new Intl.NumberFormat().format(Math.ceil(touchesPerWeek));
+      d('touchesPerMonthMobile').textContent = new Intl.NumberFormat().format(Math.ceil(touchesPerMonth));
+      d('grossIncomeLblMobile').textContent = money(grossIncome);
 
       // Sensitivity data
       const data = Array.from({length:10}).map((_,i)=>{
