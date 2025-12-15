@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 Sandler Sales Goal Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans"; }
+    .card { border-radius: 1rem; box-shadow: 0 8px 20px rgba(0,0,0,0.06); background: #fff; }
+    .row { display:flex; align-items:center; justify-content:space-between; padding: 0.25rem 0; }
+    .row .label { color:#475569; }
+    .row .value { font-variant-numeric: tabular-nums; font-weight:600; }
+    .badge { background:#F2A900; color:#0B2B4C; padding:2px 8px; border-radius:9999px; font-size:12px; font-weight:600; }
+    .accent-bar { height: 4px; background: #F2A900; border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
+    .btn-primary { background:#0055A4; color:white; padding:0.5rem 1rem; border-radius:0.75rem; font-weight:600; }
+    .btn-primary:hover{ filter:brightness(0.95); }
+    .btn-gold { background:#F2A900; color:#0B2B4C; padding:0.5rem 1rem; border-radius:0.75rem; font-weight:600; }
+    .btn-gold:hover{ filter:brightness(0.95); }
+    .input { width:100%; background:#f8fafc; border:1px solid #e2e8f0; padding:0.5rem 0.75rem; border-radius:0.5rem; }
+  </style>
+</head>
+<body class="bg-slate-50">
+  <main class="max-w-6xl mx-auto p-6 md:p-10 space-y-8">
+    <!-- Title + Logos + QR -->
+    <section class="text-center space-y-2">
+      <h1 class="text-4xl font-extrabold text-slate-800">2026 Sandler Sales Goal Planner</h1>
+      <p class="text-slate-600">Plan your income and daily sales activity using the Sandler method.</p>
+      <div class="flex flex-col md:flex-row items-center justify-center gap-6 mt-4">
+        <div class="flex flex-col items-center card p-4">
+          <div id="qr" class="border border-slate-200 rounded-xl p-2"></div>
+          <p class="text-xs text-slate-500 mt-2">Scan to open this tool on your phone</p>
+          <div class="w-full mt-2">
+            <label class="text-xs text-slate-500">QR target URL (optional)</label>
+            <input id="qrUrl" class="input mt-1" placeholder="Defaults to this page URL" />
+            <button id="qrBtn" class="btn-primary w-full mt-2">Update QR</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/256px-ChatGPT_logo.svg.png" alt="ChatGPT Logo" class="h-14 w-14" />
+          <img src="https://www.sandler.com/hubfs/Sandler%20Logos/Sandler-Logo.png" alt="Sandler Logo" class="h-14 object-contain" />
+        </div>
+      </div>
+      <!-- Contact footer styled -->
+      <div class="mx-auto max-w-3xl card overflow-hidden mt-6 text-sm">
+        <div class="accent-bar"></div>
+        <div class="bg-gradient-to-r from-[#0B2B4C] to-[#0055A4] p-4 text-white">
+          <p><strong>Timothy Barry</strong> — Sandler Training | President &amp; Founder</p>
+          <p>
+            <a href="mailto:tbarry@sandler.com" class="underline decoration-[#F2A900] decoration-2 underline-offset-4">tbarry@sandler.com</a>
+            <span class="mx-1">|</span>
+            <span>(630) 750-0852</span>
+            <span class="mx-1">|</span>
+            <a href="https://www.sandler.com" target="_blank" rel="noopener" class="underline decoration-[#F2A900] decoration-2 underline-offset-4">www.sandler.com</a>
+          </p>
+          <div class="mt-2">
+            <a href="https://www.calendly.com/tim-barry" target="_blank" rel="noopener">
+              <button class="btn-gold">Book a Call</button>
+            </a>
+          </div>
+          <p class="mt-2 text-white/90">© 2026 Sandler Training. All rights reserved.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="grid md:grid-cols-3 gap-4">
+      <!-- Revenue Target -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Revenue Target</h2>
+          <span class="badge">Goal</span>
+        </div>
+        <label class="text-sm">Target Gross Sales Volume</label>
+        <input id="targetRevenue" class="input" type="number" value="1000000" />
+
+        <label class="text-sm">Average Sale Price</label>
+        <input id="avgSalePrice" class="input" type="number" value="25000" />
+
+        <label class="text-sm">Average Closing %</label>
+        <input id="closingRatePct" class="input" type="number" value="25" />
+      </div>
+
+      <!-- Activity Inputs -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Activity Inputs</h2>
+          <span class="badge">Prospecting</span>
+        </div>
+        <label class="text-sm">Touches per Opportunity</label>
+        <input id="touchesPerOpp" class="input" type="number" value="10" />
+
+        <label class="text-sm">Opportunities per Win</label>
+        <input id="oppsPerWin" class="input" type="number" value="4" />
+
+        <div class="grid grid-cols-3 gap-2 pt-2">
+          <div>
+            <label class="text-xs">Horizon (months)</label>
+            <input id="horizonMonths" class="input" type="number" value="12" />
+          </div>
+          <div>
+            <label class="text-xs">Weeks / month</label>
+            <input id="weeksPerMonth" class="input" type="number" step="0.01" value="4.33" />
+          </div>
+          <div>
+            <label class="text-xs">Workdays / week</label>
+            <input id="workdaysPerWeek" class="input" type="number" value="5" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Income -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Income</h2>
+          <span class="badge">Comp</span>
+        </div>
+        <label class="text-sm">Base Salary</label>
+        <input id="baseSalary" class="input" type="number" value="0" />
+
+        <label class="text-sm">Commission %</label>
+        <input id="commissionPct" class="input" type="number" value="10" />
+
+        <button id="resetBtn" class="btn-primary w-full mt-2">Reset</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="grid md:grid-cols-3 gap-4">
+      <div class="card p-5 space-y-2">
+        <h3 class="font-semibold">Pipeline Math</h3>
+        <div class="row"><span class="label">Sales Needed</span><span class="value" id="salesNeeded">0</span></div>
+        <div class="row"><span class="label">Opportunities Needed</span><span class="value" id="opportunitiesNeeded">0</span></div>
+        <div class="row"><span class="label">Avg Sale Price</span><span class="value" id="avgPriceLabel">$0</span></div>
+        <div class="row"><span class="label">Revenue Goal</span><span class="value" id="goalLabel">$0</span></div>
+      </div>
+
+      <div class="card p-5 space-y-2">
+        <h3 class="font-semibold">Touch Targets</h3>
+        <div class="row"><span class="label">Total Touches</span><span class="value" id="touchesTotal">0</span></div>
+        <div class="row"><span class="label">Touches / Month</span><span class="value" id="touchesPerMonth">0</span></div>
+        <div class="row"><span class="label">Touches / Week</span><span class="value" id="touchesPerWeek">0</span></div>
+        <div class="row"><span class="label">Touches / Day</span><span class="value" id="touchesPerDay">0</span></div>
+      </div>
+
+      <div class="card p-5 space-y-2">
+        <h3 class="font-semibold">Estimated Gross Income</h3>
+        <div class="row"><span class="label">Base Salary</span><span class="value" id="baseSalaryLbl">$0</span></div>
+        <div class="row"><span class="label">Commission Est.</span><span class="value" id="commissionLbl">$0</span></div>
+        <div class="border-t my-1"></div>
+        <div class="row"><span class="label font-semibold">Total Gross Income</span><span class="value font-extrabold" id="grossIncomeLbl">$0</span></div>
+      </div>
+    </section>
+
+    <!-- Sensitivity Chart -->
+    <section class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold">Activity Sensitivity Chart</h3>
+        <button id="toggleChart" class="btn-primary">Hide chart</button>
+      </div>
+      <div id="chartWrap">
+        <canvas id="chart" height="300"></canvas>
+      </div>
+    </section>
+
+    <p class="text-xs text-slate-500">Calculator assumptions: rounding favors conservative planning. Touches include multi-channel prospecting (calls, emails, LinkedIn, SMS, referrals, events).</p>
+  </main>
+
+  <script>
+    // Helpers
+    const num = (v)=>{
+      const n = parseFloat(String(v).replace(/,/g,''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const clamp = (v,min,max)=> Math.max(min, Math.min(max, v));
+    const money = (v)=> new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v||0);
+    const d = (id)=> document.getElementById(id);
+
+    const inputs = ['targetRevenue','avgSalePrice','closingRatePct','touchesPerOpp','oppsPerWin','horizonMonths','weeksPerMonth','workdaysPerWeek','baseSalary','commissionPct'];
+
+    function wireInputs(){
+      inputs.forEach(id => {
+        const el = d(id);
+        if(el) el.addEventListener('input', recalc);
+      });
+      const rb = d('resetBtn');
+      if(rb) rb.addEventListener('click', ()=>{
+        d('targetRevenue').value = 1000000;
+        d('avgSalePrice').value = 25000;
+        d('closingRatePct').value = 25;
+        d('touchesPerOpp').value = 10;
+        d('oppsPerWin').value = 4;
+        d('horizonMonths').value = 12;
+        d('weeksPerMonth').value = 4.33;
+        d('workdaysPerWeek').value = 5;
+        d('baseSalary').value = 0;
+        d('commissionPct').value = 10;
+        recalc();
+      });
+    }
+
+    // Toggle chart
+    let chartVisible = true;
+    function wireChartToggle(){
+      const btn = d('toggleChart');
+      const wrap = d('chartWrap');
+      if(btn && wrap){
+        btn.addEventListener('click', ()=>{
+          chartVisible = !chartVisible;
+          wrap.style.display = chartVisible ? 'block' : 'none';
+          btn.textContent = chartVisible ? 'Hide chart' : 'Show chart';
+        });
+      }
+    }
+
+    // QR code
+    let qr;
+    function buildQR(){
+      const container = document.getElementById('qr');
+      container.innerHTML = '';
+      qr = new QRCode(container, {
+        text: window.location.href,
+        width: 128, height: 128,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.M
+      });
+      const input = d('qrUrl');
+      if(input) input.value = window.location.href;
+      const btn = d('qrBtn');
+      if(btn){
+        btn.addEventListener('click', ()=>{
+          const v = (d('qrUrl').value || '').trim();
+          const target = v.length ? v : window.location.href;
+          container.innerHTML = '';
+          qr = new QRCode(container, { text: target, width:128, height:128, colorDark:'#000', colorLight:'#fff', correctLevel: QRCode.CorrectLevel.M });
+        });
+      }
+    }
+
+    // Chart.js
+    let chart;
+    function renderChart(data){
+      const ctx = d('chart');
+      if(!ctx) return;
+      if(chart){ chart.destroy(); }
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.map(x=>x.label),
+          datasets: [
+            { label: 'Touches per Opp', data: data.map(x=>x.tpo), tension: 0.3 },
+            { label: 'Opps per Win', data: data.map(x=>x.opw), tension: 0.3 },
+            { label: 'Total Touches', data: data.map(x=>x.total), tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'top' }, tooltip: { mode: 'index', intersect: false } },
+          interaction: { mode: 'nearest', intersect: false },
+          scales: { y: { ticks: { callback: (v)=> new Intl.NumberFormat().format(v) } } }
+        }
+      });
+    }
+
+    function recalc(){
+      const goal = num(d('targetRevenue').value);
+      const price = Math.max(1, num(d('avgSalePrice').value));
+      const close = clamp(num(d('closingRatePct').value)/100, 0.0001, 1); // reserved for future use
+      const tpo = Math.max(1, num(d('touchesPerOpp').value));
+      const opw = Math.max(0.0001, num(d('oppsPerWin').value));
+
+      const salesNeeded = goal / price;
+      const opportunitiesNeeded = salesNeeded * opw;
+      const totalTouches = opportunitiesNeeded * tpo;
+
+      const months = Math.max(1, num(d('horizonMonths').value));
+      const weeksPerMo = Math.max(0.1, num(d('weeksPerMonth').value));
+      const wdPerWeek = Math.max(1, num(d('workdaysPerWeek').value));
+
+      const touchesPerMonth = totalTouches / months;
+      const touchesPerWeek = totalTouches / (months * weeksPerMo);
+      const touchesPerDay = totalTouches / (months * weeksPerMo * wdPerWeek);
+
+      const commission = (num(d('commissionPct').value)/100) * goal;
+      const grossIncome = commission + num(d('baseSalary').value);
+
+      // Update UI
+      d('salesNeeded').textContent = new Intl.NumberFormat().format(Math.ceil(salesNeeded));
+      d('opportunitiesNeeded').textContent = new Intl.NumberFormat().format(Math.ceil(opportunitiesNeeded));
+      d('touchesTotal').textContent = new Intl.NumberFormat().format(Math.ceil(totalTouches));
+      d('touchesPerMonth').textContent = new Intl.NumberFormat().format(Math.ceil(touchesPerMonth));
+      d('touchesPerWeek').textContent = new Intl.NumberFormat().format(Math.ceil(touchesPerWeek));
+      d('touchesPerDay').textContent = new Intl.NumberFormat().format(Math.ceil(touchesPerDay));
+
+      d('avgPriceLabel').textContent = money(price);
+      d('goalLabel').textContent = money(goal);
+      d('baseSalaryLbl').textContent = money(num(d('baseSalary').value));
+      d('commissionLbl').textContent = money(commission);
+      d('grossIncomeLbl').textContent = money(grossIncome);
+
+      // Sensitivity data
+      const data = Array.from({length:10}).map((_,i)=>{
+        const t = tpo + i*5;
+        const o = opw + i*0.5;
+        return { label: `+${i*5}%`, tpo: t, opw: o, total: (goal/price)*t*o };
+      });
+      renderChart(data);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', ()=>{
+      wireInputs();
+      wireChartToggle();
+      buildQR();
+      recalc();
+    });
+  </script>
+</body>
+</html>
