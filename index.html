@@ -292,7 +292,7 @@
             <span class="mx-1">|</span>
             <span>(630) 750-0852</span>
             <span class="mx-1">|</span>
-            <a href="https://www.sandler.com" target="_blank" rel="noopener" class="underline decoration-[#00ADED] decoration-2 underline-offset-4" style="transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">www.sandler.com</a>
+            <a href="https://go.sandler.com/tjbarry" target="_blank" rel="noopener" class="underline decoration-[#00ADED] decoration-2 underline-offset-4" style="transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">go.sandler.com/tjbarry</a>
           </p>
           <div class="mt-3">
             <a href="https://www.calendly.com/tim-barry" target="_blank" rel="noopener">
@@ -484,6 +484,40 @@
 
     const inputs = ['targetRevenue','avgSalePrice','closingRatePct','touchesPerOpp','oppsPerWin','horizonMonths','workdaysPerWeek','baseSalary','commissionPct'];
 
+    // Track which field is being edited to prevent infinite loops
+    let isUpdatingFields = false;
+
+    function syncClosingRateAndOpps(){
+      if(isUpdatingFields) return;
+
+      // Closing rate changed → update opportunities per win
+      const closingRateEl = d('closingRatePct');
+      const oppsPerWinEl = d('oppsPerWin');
+
+      closingRateEl.addEventListener('input', ()=>{
+        if(isUpdatingFields) return;
+        const closeRatePct = clamp(num(closingRateEl.value), 0.01, 100);
+        const close = closeRatePct / 100;
+        const calculatedOpw = 1 / close;
+
+        isUpdatingFields = true;
+        oppsPerWinEl.value = Math.round(calculatedOpw * 100) / 100;
+        isUpdatingFields = false;
+      });
+
+      // Opportunities per win changed → update closing rate
+      oppsPerWinEl.addEventListener('input', ()=>{
+        if(isUpdatingFields) return;
+        const opw = Math.max(0.0001, num(oppsPerWinEl.value));
+        const calculatedClose = 1 / opw;
+        const closeRatePct = calculatedClose * 100;
+
+        isUpdatingFields = true;
+        closingRateEl.value = Math.round(closeRatePct * 100) / 100;
+        isUpdatingFields = false;
+      });
+    }
+
     function wireInputs(){
       inputs.forEach(id => {
         const el = d(id);
@@ -612,7 +646,8 @@
     function recalc(){
       const goal = num(d('targetRevenue').value);
       const price = Math.max(1, num(d('avgSalePrice').value));
-      const close = clamp(num(d('closingRatePct').value)/100, 0.0001, 1); // reserved for future use
+      const closeRatePct = clamp(num(d('closingRatePct').value), 0.01, 100);
+      const close = closeRatePct / 100;
       const tpo = Math.max(1, num(d('touchesPerOpp').value));
       const opw = Math.max(0.0001, num(d('oppsPerWin').value));
 
@@ -664,6 +699,7 @@
 
     // Boot
     window.addEventListener('DOMContentLoaded', ()=>{
+      syncClosingRateAndOpps();
       wireInputs();
       wireChartToggle();
       buildQR();
